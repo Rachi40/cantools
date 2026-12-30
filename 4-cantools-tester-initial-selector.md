@@ -4,7 +4,7 @@ Branch: fix/tester-invalid-initial-selector
 
 ---
 
-`Tester` cannot be created if a multiplexer has an initial value for which the message has no signals. DBC files often have a start value of 0, while the multiplexer ids start at 1. One such message is enough, even if the test never uses it:
+`Tester` cannot be created if a multiplexer has an initial value which is not one of its multiplexer ids. DBC files often have a start value of 0, while the multiplexer ids start at 1. One such message is enough, even if the test never uses it:
 
 ```python
 import can
@@ -32,8 +32,8 @@ bus.shutdown()
 
 `tests/files/dbc/multiplex_2.dbc` has the same problem with the multiplexer `S11`.
 
-If the message cannot be encoded with the initial value, the tester now uses the multiplexer id that it uses for multiplexers without an initial value. Valid initial values are used as before.
+If the initial value is not a valid multiplexer id, the tester now logs a warning and uses the id that it uses for multiplexers without an initial value, or the lowest valid one if that id is outside of the minimum and maximum of the signal. Valid initial values are used as before, also if the id has no signals and only exists as a choice of the multiplexer.
 
-The new tests cover valid and invalid initial values, with and without scaling, and the file above. I also compared the initial data of all messages in the test files. Only the messages that couldn't be encoded before are different.
+The new tests cover valid and invalid initial values, with and without scaling, ids without any signals, ids below the minimum, the warning, and the file above. I also compared the initial data of all messages in the test files. Only the messages that couldn't be encoded before are different.
 
 Assisted by Claude Code
